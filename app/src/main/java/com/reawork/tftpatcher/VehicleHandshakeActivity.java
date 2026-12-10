@@ -1432,7 +1432,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         // 2PDA maps to both MZMAX2025 and MMAX2 110P in the local catalog;
         // leave the firmware profile unchanged so the user can choose explicitly.
         } else if ("0KDK".equals(code)) {
-            targetProfile = FIRMWARE_F2Z_110;
+            targetProfile = FIRMWARE_F2Z_110MAX;
         } else if ("0MDA".equals(code)) {
             targetProfile = FIRMWARE_CZ90;
         }
