@@ -192,7 +192,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             "1e38af0528ecd3727ba160701afa93f089bee0ffbb3f7b97a86c382d15760cd5";
     private static final String NZMIX_DIS_V314_DISPLAY_ASSET = "NZMIX_DIS_v314_displayv4.bin";
     private static final String NZMIX_DIS_V314_DISPLAY_SHA256 =
-            "5eecc0654eaffe9a902361064d489b921e9175767403d8872776505d13f5da36";
+            "d074a84e0ce663bb2f620964222ac7c4d69b177df6d53a136374b70f42503d67";
     private static final int NZMIX_DIS_SIZE = 102408;
 
     private final Handler handler = new Handler(Looper.getMainLooper());

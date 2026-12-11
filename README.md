@@ -62,12 +62,11 @@ app/src/main/java/com/reawork/tftpatcher/VehicleModelCatalog.java
 ## 当前版本
 
 ```text
-versionCode 73
-versionName 2.8.2
+versionCode 75
+versionName 2.8.3a
 ```
 
-2.8.2 整合 PR #86 / #90 的 CZ90 / Mz110 适配、蓝牙扫描与认证调整、DIS 传输优化、
-MZ3 速度显示切换及 TFT Wi-Fi OTA；另新增 MZMAX2025 固件方案和 Android 13+ Wi-Fi 权限处理。
+2.8.3a 替换 NZMIX DIS v3.14 displayv4 固件包；2.8.3 新增 NZMIX 手动方案、FZ330 TFT 原厂恢复与 F2z 110 Max 车型映射修复。
 
 ### 开屏寻犬通知
 

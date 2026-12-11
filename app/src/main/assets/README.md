@@ -193,14 +193,16 @@ are third-party uploads and are included byte-for-byte as supplied:
 ```text
 NZMIX_DIS_v314_displayv4.bin (102408 bytes)
   Source: NZMIX_DIS_V1解码_3_14_displayv4.bin
-  SHA-256: 5eecc0654eaffe9a902361064d489b921e9175767403d8872776505d13f5da36
+  Replaced by: nzmix.V1.3.14.display-v4(1).bin
+  SHA-256: d074a84e0ce663bb2f620964222ac7c4d69b177df6d53a136374b70f42503d67
 
 NZMIX_DIS_v318_stock.bin (102408 bytes)
   Source: NZMIX_DIS_原厂318_stock.bin
   SHA-256: 1e38af0528ecd3727ba160701afa93f089bee0ffbb3f7b97a86c382d15760cd5
 ```
 
-The files share their first 100480 bytes and differ in the final 1928 bytes.
+The replacement v3.14 image and v3.18 stock image differ across the full
+102408-byte file; no shared container or payload structure has been confirmed.
 The v3.18 sample does not pass the repository's existing `NinebotTea`
 DIS_318 decrypt/checksum path. The profile is manual because no NZMIX vehicle
 prefix was confirmed. The app verifies each bundled file's size and SHA-256;
