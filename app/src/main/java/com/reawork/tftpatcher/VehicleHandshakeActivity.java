@@ -62,6 +62,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private static final String FIRMWARE_F2Z_110 = "F2z 110";
     private static final String FIRMWARE_F2Z_110MAX = "F2z 110 Max";
     private static final String FIRMWARE_CZ90 = "Cz90";
+    private static final String FIRMWARE_NZMIX = "NZMIX";
     private static final String DIS_STOCK_ASSET =
             "DIS_WMDLB25FKA0960_v601_blueEncrypt.bin";
     private static final String DIS_STOCK_SHA256 =
@@ -186,6 +187,13 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private static final String CZ90_DIS_SPEED_SHA256 =
             "657e0498c52c3b9372eb41b84afc8543b04ec82545c63aaaa23d6df0c9bae927";
     private static final int CZ90_DIS_ENCRYPTED_SIZE = 438024;
+    private static final String NZMIX_DIS_V318_STOCK_ASSET = "NZMIX_DIS_v318_stock.bin";
+    private static final String NZMIX_DIS_V318_STOCK_SHA256 =
+            "1e38af0528ecd3727ba160701afa93f089bee0ffbb3f7b97a86c382d15760cd5";
+    private static final String NZMIX_DIS_V314_DISPLAY_ASSET = "NZMIX_DIS_v314_displayv4.bin";
+    private static final String NZMIX_DIS_V314_DISPLAY_SHA256 =
+            "5eecc0654eaffe9a902361064d489b921e9175767403d8872776505d13f5da36";
+    private static final int NZMIX_DIS_SIZE = 102408;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finishScanRunnable = this::finishScan;
@@ -806,7 +814,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         if (otaInProgress || lightCommandInProgress) return;
         String[] models = {FIRMWARE_MZMIX_V1, FIRMWARE_MZMIX_V2, FIRMWARE_MZMAX2025,
                 FIRMWARE_MZ3_30, FIRMWARE_FZ330, FIRMWARE_MMAX2_110P,
-                FIRMWARE_MZMIX25, FIRMWARE_F2Z_110, FIRMWARE_F2Z_110MAX, FIRMWARE_CZ90};
+                FIRMWARE_MZMIX25, FIRMWARE_F2Z_110, FIRMWARE_F2Z_110MAX,
+                FIRMWARE_CZ90, FIRMWARE_NZMIX};
         int selected = java.util.Arrays.asList(models).indexOf(selectedFirmware);
         new AppDialog.Builder(this).setTitle("选择车型方案")
                 .setSingleChoiceItems(models, selected, (dialog, which) -> {
@@ -845,6 +854,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             disSpeedButton.setVisibility(View.VISIBLE);
             disSpeedButton.setText(isMzMax2025Profile()
                     ? "DIS · MZMAX2025\n候选显示分支 · 未测试"
+                    : isNzMixProfile()
+                    ? "DIS · NZMIX\n第三方显示固件 · v3.14"
                     : "DIS · " + operationProfile + "\n仅写入速度解锁");
             disSpeedButton.setEnabled(
                     client.isAuthenticated()
@@ -888,12 +899,16 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         }
         if (disStockButton != null) {
             disStockButton.setText(hasDis
-                    ? "DIS · " + operationProfile + "\n恢复原厂固件"
+                    ? (isNzMixProfile()
+                    ? "DIS · NZMIX\n恢复原厂固件 · v3.18"
+                    : "DIS · " + operationProfile + "\n恢复原厂固件")
                     : "DIS · 仪表控制器\n暂无固件");
         }
         if (thirdPartyNoticeView != null) {
             thirdPartyNoticeView.setText(isMzMax2025Profile()
                     ? "拾贰提供候选固件 · 未经实车验证"
+                    : isNzMixProfile()
+                    ? "Zeus 提供 · 第三方用户上传固件"
                     : "第三方提供");
             thirdPartyNoticeView.setVisibility(
                     isThirdPartySpeedProfile() ? View.VISIBLE : View.GONE
@@ -962,6 +977,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String operationProfileLabel() {
+        if (isNzMixProfile()) {
+            return "NZMIX DIS v3.14 / v3.18";
+        }
         if (isMzMax2025Profile()) {
             return "MZMAX2025 DIS v3.1.5";
         }
@@ -990,6 +1008,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String stockAssetForSelection() {
+        if (isNzMixProfile()) {
+            return NZMIX_DIS_V318_STOCK_ASSET;
+        }
         if (isMzMax2025Profile()) {
             return MZMIX25_STOCK_ASSET;
         }
@@ -1021,6 +1042,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String stockSha256ForSelection() {
+        if (isNzMixProfile()) {
+            return NZMIX_DIS_V318_STOCK_SHA256;
+        }
         if (isMzMax2025Profile()) {
             return MZMIX25_STOCK_SHA256;
         }
@@ -1052,6 +1076,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String speedAssetForSelection() {
+        if (isNzMixProfile()) {
+            return NZMIX_DIS_V314_DISPLAY_ASSET;
+        }
         if (isMzMax2025Profile()) {
             return MZMAX2025_DIS_CANDIDATE_ASSET;
         }
@@ -1083,6 +1110,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String speedSha256ForSelection() {
+        if (isNzMixProfile()) {
+            return NZMIX_DIS_V314_DISPLAY_SHA256;
+        }
         if (isMzMax2025Profile()) {
             return MZMAX2025_DIS_CANDIDATE_SHA256;
         }
@@ -1114,6 +1144,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private int disEncryptedSizeForSelection() {
+        if (isNzMixProfile()) {
+            return NZMIX_DIS_SIZE;
+        }
         if (isMzMax2025Profile()) {
             return MZMAX2025_DIS_CANDIDATE_SIZE;
         }
@@ -1209,13 +1242,17 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         return FIRMWARE_CZ90.equals(selectedFirmware);
     }
 
+    private boolean isNzMixProfile() {
+        return FIRMWARE_NZMIX.equals(selectedFirmware);
+    }
+
     private boolean isF2zProfile() {
         return isF2z110Profile() || isF2z110MaxProfile();
     }
 
     private boolean isThirdPartySpeedProfile() {
         return isMmax2Profile() || isMzMix25Profile() || isCz90Profile()
-                || isMzMax2025Profile();
+                || isMzMax2025Profile() || isNzMixProfile();
     }
 
     private boolean hasTftFirmwareForSelection() {
@@ -1767,6 +1804,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         String message = "目标：DIS 仪表控制器\n\n"
+                + (isNzMixProfile()
+                ? "Zeus 提供的第三方 NZMIX DIS v3.18 原厂固件。当前仅完成文件哈希校验，固件封装格式和目标板兼容性尚未确认。\n\n"
+                : "")
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。";
         new AppDialog.Builder(this)
                 .setTitle("确认恢复固件")
@@ -1832,17 +1872,25 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         boolean candidate = isMzMax2025Profile();
+        boolean nzmix = isNzMixProfile();
         String message = candidate
                 ? "目标：MZMAX2025 DIS v3.1.5\n\n"
                 + "拾贰提供的候选固件，未经实车验证。静态逆向显示它绕过一条 25099 阈值分支，"
                 + "但保留另一条配置限幅路径，不能视为完整速度解锁固件。\n\n"
+                + "写入期间保持车辆上电，不要锁车或断开蓝牙。"
+                : nzmix
+                ? "目标：NZMIX DIS v3.14 displayv4\n\n"
+                + "Zeus 提供的第三方用户上传固件。当前仅完成文件哈希校验，固件封装格式和目标板兼容性尚未确认。\n"
+                + "写入前请确认车辆与 NZMIX DIS 目标一致。\n\n"
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。"
                 : "目标：DIS 仪表控制器\n\n"
                 + "此固件只解除仪表速度显示上限，"
                 + "不包含时间电压、灯条或其他显示修改。\n\n"
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。";
         new AppDialog.Builder(this)
-                .setTitle(candidate ? "确认写入候选显示分支固件" : "确认写入速度解锁固件")
+                .setTitle(candidate
+                        ? "确认写入候选显示分支固件"
+                        : nzmix ? "确认写入 NZMIX v3.14 显示固件" : "确认写入速度解锁固件")
                 .setMessage(message)
                 .setPositiveButton(
                         "继续",
@@ -1853,6 +1901,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                                         speedSha256ForSelection(),
                                         candidate
                                                 ? selectedFirmware + " 显示分支候选固件"
+                                                : nzmix
+                                                ? "NZMIX DIS v3.14 displayv4 固件"
                                                 : selectedFirmware + " 速度解锁固件",
                                         disEncryptedSizeForSelection()
                                 )
