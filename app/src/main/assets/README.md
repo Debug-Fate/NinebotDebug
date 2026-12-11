@@ -160,7 +160,12 @@ FZ330_DIS_61358_speed_v4.bin (404728 bytes)
   SHA-256: 911364703f9833233b3b25f21ce02428cae53942d85f029fe1f1bcb85bf0f7f0
 ```
 
-FZ330 has no built-in TFT, voltage-display or MZMIX2024 lighting image.
+FZ330 TFT v2.5.15 stock OTA image is byte-for-byte identical to
+`MZ3_30_TFT_v607_stock.bin` (4,019,008 bytes; SHA-256
+`3b5a729d2f7977b278bd0588fa9f93934cd593255ccc00df68ff369f127c4034`). The
+FZ330 profile reuses this payload instead of bundling a duplicate file. It is
+available as a stock TFT restore; it has not been tested by flashing an FZ330.
+FZ330 has no voltage-display or MZMIX2024 lighting image.
 
 The `Cz90` profile is selected automatically for vehicle code `0MDA`.
 Its two DIS assets are unchanged copies of the files supplied by LINGSHINs

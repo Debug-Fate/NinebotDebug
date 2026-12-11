@@ -8,6 +8,7 @@
         <item>LINGSHINs</item>
         <item>gggssepgf（iceywater）</item>
         <item>拾贰</item>
+        <item>ErikaAlk</item>
     </string-array>
     <string-array name="contributors_roles">
         <item>固件测试</item>
@@ -17,5 +18,6 @@
         <item>固件提供（CZ90）</item>
         <item>蓝牙扫描与认证修复</item>
         <item>固件提供（MZMAX2025）</item>
+        <item>FZ330 TFT v2.5.15 原厂固件</item>
     </string-array>
 </resources>

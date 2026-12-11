@@ -904,6 +904,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             tftStockButton.setText(hasTft
                     ? isF2z110Profile()
                     ? "TFT · 彩屏仪表\n写入临时固件 · v342"
+                    : isFz330Profile()
+                    ? "TFT · FZ330\n恢复原厂固件 · v2.5.15"
                     : isMzMax2025Profile()
                     ? "TFT · MZMAX2025\nv607 共用载荷 · 静态匹配"
                     : isMz3Profile()
@@ -1218,7 +1220,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private boolean hasTftFirmwareForSelection() {
         return isMzMixProfile() || isF2z110Profile() || isMz3Profile()
-                || isMzMax2025Profile();
+                || isMzMax2025Profile() || isFz330Profile();
     }
 
     private boolean hasDisFirmwareForSelection() {
@@ -1226,7 +1228,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String tftAssetForSelection() {
-        if (isMzMax2025Profile()) {
+        if (isMzMax2025Profile() || isFz330Profile()) {
             return MZ3_30_TFT_STOCK_ASSET;
         }
         if (isF2z110Profile()) {
@@ -1242,7 +1244,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String tftSha256ForSelection() {
-        if (isMzMax2025Profile()) {
+        if (isMzMax2025Profile() || isFz330Profile()) {
             return MZ3_30_TFT_STOCK_SHA256;
         }
         if (isF2z110Profile()) {
@@ -1258,7 +1260,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private int tftEncryptedSizeForSelection() {
-        if (isMzMax2025Profile()) {
+        if (isMzMax2025Profile() || isFz330Profile()) {
             return MZ3_30_TFT_STOCK_ENCRYPTED_SIZE;
         }
         if (isF2z110Profile()) {
@@ -2397,6 +2399,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         String message = "目标：TFT 显示屏\n\n"
+                + (isFz330Profile()
+                ? "FZ330 彩屏仪表原厂固件 v2.5.15；离线固件检查通过，尚未进行实车刷写验证。\n\n"
+                : "")
                 + (isMzMax2025Profile()
                 ? "MZMAX2025 v607 载荷与应用现有 v607 TFT 资产逐字节相同；外层云端封装已剥除。"
                 + "该载荷静态匹配，未做 MZMAX2025 实车验证。\n\n"
@@ -2480,6 +2485,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 tftSha256ForSelection(),
                 isF2z110Profile()
                         ? "F2z 110 TFT v342 临时固件"
+                        : isFz330Profile()
+                        ? "FZ330 TFT 原厂固件 v2.5.15"
                         : isMzMax2025Profile()
                         ? "MZMAX2025 TFT v607 共用载荷"
                         : isMz3Profile()
