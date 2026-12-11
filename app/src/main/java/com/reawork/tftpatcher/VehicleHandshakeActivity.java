@@ -63,6 +63,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private static final String FIRMWARE_F2Z_110MAX = "F2z 110 Max";
     private static final String FIRMWARE_CZ90 = "Cz90";
     private static final String FIRMWARE_NZMIX = "NZMIX";
+    private static final String FIRMWARE_F90M = "F90M / 老款 FZMix";
     private static final String DIS_STOCK_ASSET =
             "DIS_WMDLB25FKA0960_v601_blueEncrypt.bin";
     private static final String DIS_STOCK_SHA256 =
@@ -194,6 +195,10 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private static final String NZMIX_DIS_V314_DISPLAY_SHA256 =
             "d074a84e0ce663bb2f620964222ac7c4d69b177df6d53a136374b70f42503d67";
     private static final int NZMIX_DIS_SIZE = 102408;
+    private static final String F90M_DIS_SPEED_ASSET = "F90M_DIS_v2_5_11_speed.bin";
+    private static final String F90M_DIS_SPEED_SHA256 =
+            "a55c25797249abb41282b1095c1d096d46562d8d8e8e663c3e4d99c56ea9a12c";
+    private static final int F90M_DIS_SIZE = 103688;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finishScanRunnable = this::finishScan;
@@ -815,7 +820,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         String[] models = {FIRMWARE_MZMIX_V1, FIRMWARE_MZMIX_V2, FIRMWARE_MZMAX2025,
                 FIRMWARE_MZ3_30, FIRMWARE_FZ330, FIRMWARE_MMAX2_110P,
                 FIRMWARE_MZMIX25, FIRMWARE_F2Z_110, FIRMWARE_F2Z_110MAX,
-                FIRMWARE_CZ90, FIRMWARE_NZMIX};
+                FIRMWARE_CZ90, FIRMWARE_NZMIX, FIRMWARE_F90M};
         int selected = java.util.Arrays.asList(models).indexOf(selectedFirmware);
         new AppDialog.Builder(this).setTitle("选择车型方案")
                 .setSingleChoiceItems(models, selected, (dialog, which) -> {
@@ -835,6 +840,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         }
         boolean voltageVariant = isMzMixProfile();
         boolean hasDis = hasDisFirmwareForSelection();
+        boolean hasStockDis = hasDisStockFirmwareForSelection();
         boolean v2 = FIRMWARE_MZMIX_V2.equals(selectedFirmware);
         String profile = v2 ? "未测试固件" : "时间电压 V1";
         String operationProfile = operationProfileLabel();
@@ -856,6 +862,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                     ? "DIS · MZMAX2025\n候选显示分支 · 未测试"
                     : isNzMixProfile()
                     ? "DIS · NZMIX\n第三方显示固件 · v3.14"
+                    : isF90mProfile()
+                    ? "DIS · F90M / 老款 FZMix\n解速固件 · v2.5.11"
                     : "DIS · " + operationProfile + "\n仅写入速度解锁");
             disSpeedButton.setEnabled(
                     client.isAuthenticated()
@@ -898,17 +906,27 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             );
         }
         if (disStockButton != null) {
-            disStockButton.setText(hasDis
+            disStockButton.setText(hasStockDis
                     ? (isNzMixProfile()
                     ? "DIS · NZMIX\n恢复原厂固件 · v3.18"
                     : "DIS · " + operationProfile + "\n恢复原厂固件")
+                    : isF90mProfile()
+                    ? "DIS · F90M / 老款 FZMix\n暂无原厂固件"
                     : "DIS · 仪表控制器\n暂无固件");
+            disStockButton.setEnabled(
+                    client.isAuthenticated()
+                            && hasStockDis
+                            && !otaInProgress
+                            && !lightCommandInProgress
+            );
         }
         if (thirdPartyNoticeView != null) {
             thirdPartyNoticeView.setText(isMzMax2025Profile()
                     ? "拾贰提供候选固件 · 未经实车验证"
                     : isNzMixProfile()
                     ? "Zeus 提供 · 第三方用户上传固件"
+                    : isF90mProfile()
+                    ? "第三方用户上传固件 · 暂无原厂固件"
                     : "第三方提供");
             thirdPartyNoticeView.setVisibility(
                     isThirdPartySpeedProfile() ? View.VISIBLE : View.GONE
@@ -977,6 +995,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String operationProfileLabel() {
+        if (isF90mProfile()) {
+            return "F90M / 老款 FZMix DIS v2.5.11";
+        }
         if (isNzMixProfile()) {
             return "NZMIX DIS v3.14 / v3.18";
         }
@@ -1008,6 +1029,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String stockAssetForSelection() {
+        if (isF90mProfile()) {
+            throw new IllegalStateException("F90M / 老款 FZMix 暂无原厂 DIS 固件");
+        }
         if (isNzMixProfile()) {
             return NZMIX_DIS_V318_STOCK_ASSET;
         }
@@ -1042,6 +1066,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String stockSha256ForSelection() {
+        if (isF90mProfile()) {
+            throw new IllegalStateException("F90M / 老款 FZMix 暂无原厂 DIS 固件");
+        }
         if (isNzMixProfile()) {
             return NZMIX_DIS_V318_STOCK_SHA256;
         }
@@ -1076,6 +1103,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String speedAssetForSelection() {
+        if (isF90mProfile()) {
+            return F90M_DIS_SPEED_ASSET;
+        }
         if (isNzMixProfile()) {
             return NZMIX_DIS_V314_DISPLAY_ASSET;
         }
@@ -1110,6 +1140,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private String speedSha256ForSelection() {
+        if (isF90mProfile()) {
+            return F90M_DIS_SPEED_SHA256;
+        }
         if (isNzMixProfile()) {
             return NZMIX_DIS_V314_DISPLAY_SHA256;
         }
@@ -1144,6 +1177,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private int disEncryptedSizeForSelection() {
+        if (isF90mProfile()) {
+            return F90M_DIS_SIZE;
+        }
         if (isNzMixProfile()) {
             return NZMIX_DIS_SIZE;
         }
@@ -1246,13 +1282,17 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         return FIRMWARE_NZMIX.equals(selectedFirmware);
     }
 
+    private boolean isF90mProfile() {
+        return FIRMWARE_F90M.equals(selectedFirmware);
+    }
+
     private boolean isF2zProfile() {
         return isF2z110Profile() || isF2z110MaxProfile();
     }
 
     private boolean isThirdPartySpeedProfile() {
         return isMmax2Profile() || isMzMix25Profile() || isCz90Profile()
-                || isMzMax2025Profile() || isNzMixProfile();
+                || isMzMax2025Profile() || isNzMixProfile() || isF90mProfile();
     }
 
     private boolean hasTftFirmwareForSelection() {
@@ -1262,6 +1302,10 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private boolean hasDisFirmwareForSelection() {
         return true;
+    }
+
+    private boolean hasDisStockFirmwareForSelection() {
+        return !isF90mProfile();
     }
 
     private String tftAssetForSelection() {
@@ -1791,8 +1835,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private void confirmDisStockOta() {
-        if (!hasDisFirmwareForSelection()) {
-            status("当前固件型号暂无 DIS 固件。");
+        if (!hasDisStockFirmwareForSelection()) {
+            status("当前固件型号暂无原厂 DIS 固件。");
             return;
         }
         if (!client.isAuthenticated()) {
@@ -1873,6 +1917,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         }
         boolean candidate = isMzMax2025Profile();
         boolean nzmix = isNzMixProfile();
+        boolean f90m = isF90mProfile();
         String message = candidate
                 ? "目标：MZMAX2025 DIS v3.1.5\n\n"
                 + "拾贰提供的候选固件，未经实车验证。静态逆向显示它绕过一条 25099 阈值分支，"
@@ -1883,6 +1928,11 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 + "Zeus 提供的第三方用户上传固件。当前仅完成文件哈希校验，固件封装格式和目标板兼容性尚未确认。\n"
                 + "写入前请确认车辆与 NZMIX DIS 目标一致。\n\n"
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。"
+                : f90m
+                ? "目标：F90M / 老款 FZMix DIS v2.5.11\n\n"
+                + "第三方用户上传的速度解锁固件。固件封装校验通过，但具体车型、目标板兼容性及实车刷写结果尚未确认；此方案没有内置原厂 DIS 固件可供恢复。\n"
+                + "写入前请确认车辆 DIS 型号与此固件相符。\n\n"
+                + "写入期间保持车辆上电，不要锁车或断开蓝牙。"
                 : "目标：DIS 仪表控制器\n\n"
                 + "此固件只解除仪表速度显示上限，"
                 + "不包含时间电压、灯条或其他显示修改。\n\n"
@@ -1890,7 +1940,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         new AppDialog.Builder(this)
                 .setTitle(candidate
                         ? "确认写入候选显示分支固件"
-                        : nzmix ? "确认写入 NZMIX v3.14 显示固件" : "确认写入速度解锁固件")
+                        : nzmix
+                        ? "确认写入 NZMIX v3.14 显示固件"
+                        : f90m ? "确认写入 F90M / 老款 FZMix 速度固件" : "确认写入速度解锁固件")
                 .setMessage(message)
                 .setPositiveButton(
                         "继续",
@@ -2893,7 +2945,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         disStockButton.setEnabled(
                 connected
                         && client.isAuthenticated()
-                        && hasDisFirmwareForSelection()
+                        && hasDisStockFirmwareForSelection()
                         && !otaInProgress
                         && !lightCommandInProgress
         );

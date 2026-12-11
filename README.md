@@ -40,6 +40,7 @@ IAP 写入、固件回滚和常用诊断功能。
 - 新增 `Cz90` DIS v1323 原厂与显示解锁固件，识别码 `0MDA` 自动选择，仍可手动切换。
   显示解锁固件来自第三方上传，按钮下方标注“第三方用户上传固件”。
 - 新增手动选择的 `NZMIX` DIS v3.18 原厂与 v3.14 displayv4 固件，来自 Zeus 的第三方上传；格式和目标板兼容性尚未确认。
+- 新增手动 `F90M / 老款 FZMix` 方案，内置第三方上传的 DIS v2.5.11 速度固件；未提供原厂包，因此没有原厂恢复入口，目标板与 OTA 兼容性尚未实车确认。
 - 新增 MZMIX2024 P 档灯、行车灯及功率爆闪设置，其他型号隐藏灯光区域。
 - 设置和贡献人员使用独立页面，整页横向滑动切换。
 - 全部应用页面使用统一深色配色、自绘调色与自定义控件；固件操作按用途折叠。
@@ -62,11 +63,11 @@ app/src/main/java/com/reawork/tftpatcher/VehicleModelCatalog.java
 ## 当前版本
 
 ```text
-versionCode 75
-versionName 2.8.3a
+versionCode 76
+versionName 2.8.4
 ```
 
-2.8.3a 替换 NZMIX DIS v3.14 displayv4 固件包；2.8.3 新增 NZMIX 手动方案、FZ330 TFT 原厂恢复与 F2z 110 Max 车型映射修复。
+2.8.4 新增 F90M / 老款 FZMix 的第三方 DIS v2.5.11 速度固件方案；2.8.3a 替换 NZMIX DIS v3.14 displayv4 固件包。
 
 ### 开屏寻犬通知
 
@@ -105,6 +106,7 @@ MZ MIX 25 -> MZ MIX 25 v3.1.5
 F2z 110 -> F2z 110 v865
 F2z 110 Max -> F2z 110 Max v2401
 Cz90 -> Cz90 DIS v1323
+F90M / 老款 FZMix -> F90M DIS v2.5.11（暂无原厂包）
 ```
 
 选择 `F2z 110` 后，“仅写入速度解锁”使用实车验证的

@@ -37,6 +37,7 @@ CZ90_DIS_v1323_stock.bin
 CZ90_DIS_v1323_speed.bin
 NZMIX_DIS_v314_displayv4.bin
 NZMIX_DIS_v318_stock.bin
+F90M_DIS_v2_5_11_speed.bin
 ```
 
 Time-voltage variants:
@@ -207,3 +208,11 @@ The v3.18 sample does not pass the repository's existing `NinebotTea`
 DIS_318 decrypt/checksum path. The profile is manual because no NZMIX vehicle
 prefix was confirmed. The app verifies each bundled file's size and SHA-256;
 firmware container format and target-board compatibility remain unverified.
+
+The manual `F90M / 老款 FZMix` profile includes the third-party speed firmware
+provided as `F90M_DIS_V2_5_11.bin`. It is bundled byte-for-byte under the name
+`F90M_DIS_v2_5_11_speed.bin` (103688 bytes; SHA-256
+`a55c25797249abb41282b1095c1d096d46562d8d8e8e663c3e4d99c56ea9a12c`). No
+matching stock DIS image was provided, so the profile has no built-in stock
+restore option. Container checksum validation passed, but target-board and OTA
+compatibility have not been confirmed by a vehicle flash.

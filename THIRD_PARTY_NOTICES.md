@@ -16,6 +16,11 @@ commercial assets and unrelated firmware are not included. Users remain
 responsible for obtaining and using any additional firmware only where they
 have the necessary rights and authorization.
 
+The `F90M_DIS_v2_5_11_speed.bin` image was supplied by the user as a third-party
+F90M / older FZMix speed firmware package. No matching stock DIS image was
+provided. The app labels it as a third-party upload and does not offer a stock
+restore image for that profile.
+
 ## Protocol implementation
 
 The Bluetooth and firmware container implementations are provided for
